@@ -1,1 +1,68 @@
+name: Daily Market & Portfolio Auto Brief
 
+on:
+  schedule:
+    # 07:00 ICT (UTC+7) Tue-Sat -> after Mon-Fri US market close
+    - cron: '0 0 * * 2-6'
+    # 17:30 ICT (UTC+7) Mon-Fri -> after Mon-Fri Thai SET close
+    - cron: '30 10 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      session:
+        description: 'Report session'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - us_close
+          - th_close
+
+permissions:
+  contents: write
+
+jobs:
+  run-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run market analysis and send notifications
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            SESSION="${{ github.event.inputs.session }}"
+          elif [ "${{ github.event.schedule }}" = "0 0 * * 2-6" ]; then
+            SESSION="us_close"
+          elif [ "${{ github.event.schedule }}" = "30 10 * * 1-5" ]; then
+            SESSION="th_close"
+          else
+            SESSION="all"
+          fi
+          echo "Running brief for session: $SESSION"
+          node src/index.mjs --session="$SESSION"
+
+      - name: Update GitHub Pages dashboard (docs/index.html)
+        run: |
+          if [ -n "$(git status --porcelain docs/index.html)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/index.html
+            git commit -m "chore: update daily market dashboard"
+            git push
+          else
+            echo "No changes to docs/index.html"
+          fi
