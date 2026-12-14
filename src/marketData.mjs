@@ -78,6 +78,17 @@ export async function fetchYahooChart(symbol, { range = '1y', interval = '1d', m
         throw new Error(`Yahoo returned 0 valid candles for ${symbol}`);
       }
 
+      // Sync latest regularMarketPrice for freshest intraday accuracy
+      const livePrice = result.meta?.regularMarketPrice;
+      if (typeof livePrice === 'number' && Number.isFinite(livePrice) && livePrice > 0) {
+        const last = candles[candles.length - 1];
+        if (livePrice !== last.close) {
+          last.close = livePrice;
+          if (livePrice > last.high) last.high = livePrice;
+          if (livePrice < last.low) last.low = livePrice;
+        }
+      }
+
       return { source: `yahoo(${host.split('.')[0]})`, candles };
     } catch (err) {
       lastError = err;
@@ -217,21 +228,17 @@ export async function fetchSymbolWithFallback(symbol, { useFixture = false, twel
 }
 
 /**
- * Fetch market data for all indices, holdings, and watchlist assets with polite delays
- * and per-symbol error isolation.
+ * Fetch market data for a specific list of assets with polite delays and per-symbol error isolation.
  */
-export async function fetchAllMarketData(config, { useFixture = false, twelveDataApiKey = '', delayMs = 850 } = {}) {
-  const allAssets = [
-    ...(config.indices || []),
-    ...(config.holdings || []),
-    ...(config.watchlist || []),
-    ...(config.recommended || [])
-  ];
-
+export async function fetchAssetsMarketData(
+  assets,
+  { useFixture = false, twelveDataApiKey = '', delayMs = 850 } = {}
+) {
   const results = new Map();
+  const list = Array.isArray(assets) ? assets : [];
 
-  for (let i = 0; i < allAssets.length; i += 1) {
-    const asset = allAssets[i];
+  for (let i = 0; i < list.length; i += 1) {
+    const asset = list[i];
     if (!useFixture && i > 0 && delayMs > 0) {
       const jitter = Math.floor(Math.random() * 350);
       await sleep(delayMs + jitter);
@@ -250,4 +257,18 @@ export async function fetchAllMarketData(config, { useFixture = false, twelveDat
   }
 
   return results;
+}
+
+/**
+ * Fetch market data for all indices, holdings, watchlist, and recommended assets.
+ */
+export async function fetchAllMarketData(config, { useFixture = false, twelveDataApiKey = '', delayMs = 850 } = {}) {
+  const allAssets = [
+    ...(config.indices || []),
+    ...(config.holdings || []),
+    ...(config.watchlist || []),
+    ...(config.recommended || [])
+  ];
+
+  return fetchAssetsMarketData(allAssets, { useFixture, twelveDataApiKey, delayMs });
 }

@@ -477,6 +477,199 @@ export function formatLineMessages(report, { dashboardUrl = '' } = {}) {
   ];
 }
 
+/**
+ * Format 1 combined LINE Flex Bubble for Smart Intraday Buy-Zone Alerts.
+ */
+export function formatIntradayLineMessages(
+  alerts,
+  { marketLabelTh = 'ตลาดเปิด', generatedAtThai = '-', dashboardUrl = '' } = {}
+) {
+  const rows = alerts.map((asset) => {
+    const tranche = asset.buyZoneStatus?.activeTranche;
+    const zoneDesc = tranche
+      ? `🎯 ${tranche.label} (${tranche.min}–${tranche.max}) • แบ่ง ${tranche.allocationPct}%`
+      : safeText(asset.buyZoneStatus?.statusTextTh);
+    const chgColor = asset.changePct > 0 ? '#16a34a' : asset.changePct < 0 ? '#dc2626' : '#475569';
+    const rsiStr = asset.rsi14 !== null ? `RSI ${asset.rsi14}` : 'RSI -';
+
+    return {
+      type: 'box',
+      layout: 'vertical',
+      paddingTop: '8px',
+      paddingBottom: '8px',
+      contents: [
+        {
+          type: 'box',
+          layout: 'horizontal',
+          contents: [
+            {
+              type: 'text',
+              text: safeText(`${asset.display} (${asset.market})`),
+              weight: 'bold',
+              size: 'sm',
+              color: '#0f172a',
+              flex: 3
+            },
+            {
+              type: 'text',
+              text: safeText(formatPrice(asset.price, asset.currency)),
+              weight: 'bold',
+              size: 'sm',
+              color: '#0f172a',
+              align: 'end',
+              flex: 2
+            },
+            {
+              type: 'text',
+              text: safeText(formatSignedPct(asset.changePct)),
+              size: 'xs',
+              weight: 'bold',
+              color: chgColor,
+              align: 'end',
+              flex: 2
+            }
+          ]
+        },
+        {
+          type: 'text',
+          text: safeText(zoneDesc),
+          size: 'xs',
+          weight: 'bold',
+          color: '#0284c7',
+          wrap: true,
+          margin: 'xs'
+        },
+        {
+          type: 'text',
+          text: safeText(`${asset.trend?.emoji || '⚪'} ${asset.trend?.labelTh || '-'} • ${rsiStr}`),
+          size: 'xs',
+          color: '#475569',
+          wrap: true,
+          margin: 'xs'
+        }
+      ]
+    };
+  });
+
+  const bubble = {
+    type: 'bubble',
+    size: 'mega',
+    header: {
+      type: 'box',
+      layout: 'vertical',
+      backgroundColor: '#b45309',
+      paddingAll: '14px',
+      contents: [
+        {
+          type: 'text',
+          text: safeText(`🚨 แจ้งเตือนด่วน! เข้าโซนซื้อ (${alerts.length} ตัว)`),
+          color: '#ffffff',
+          weight: 'bold',
+          size: 'md',
+          wrap: true
+        },
+        {
+          type: 'text',
+          text: safeText(`${marketLabelTh} • ${generatedAtThai}`),
+          color: '#fef3c7',
+          size: 'xs',
+          margin: 'xs',
+          wrap: true
+        }
+      ]
+    },
+    body: {
+      type: 'box',
+      layout: 'vertical',
+      contents: [
+        ...interleaveSeparators(rows),
+        { type: 'separator', margin: 'md', color: '#e2e8f0' },
+        {
+          type: 'text',
+          text: '💡 ตรวจสอบว่าไม้นี้ยังไม่ได้ซื้อ และไม่เกินสัดส่วนเป้าก่อนกดสั่งซื้อ',
+          size: 'xs',
+          color: '#475569',
+          wrap: true,
+          margin: 'md'
+        }
+      ]
+    }
+  };
+
+  if (isValidHttpUrl(dashboardUrl)) {
+    bubble.footer = {
+      type: 'box',
+      layout: 'vertical',
+      contents: [
+        {
+          type: 'button',
+          style: 'primary',
+          color: '#0284c7',
+          height: 'sm',
+          action: {
+            type: 'uri',
+            label: 'เปิดดูกราฟบนมือถือ',
+            uri: dashboardUrl.trim()
+          }
+        }
+      ]
+    };
+  }
+
+  const symbolList = alerts.map((a) => a.display).join(', ');
+  const rawAlt = `🚨 เข้าโซนซื้อ: ${symbolList} (${generatedAtThai})`;
+  const altText = rawAlt.length > 380 ? `${rawAlt.slice(0, 377)}...` : rawAlt;
+
+  return [
+    {
+      type: 'flex',
+      altText,
+      contents: bubble
+    }
+  ];
+}
+
+/**
+ * Format Telegram HTML messages for Smart Intraday Buy-Zone Alerts.
+ */
+export function formatIntradayTelegramMessages(
+  alerts,
+  { marketLabelTh = 'ตลาดเปิด', generatedAtThai = '-', dashboardUrl = '' } = {}
+) {
+  const header = [
+    `🚨 <b>แจ้งเตือนด่วน! ราคาเข้าโซนซื้อ (${alerts.length} ตัว)</b>`,
+    `🕒 ${escapeHtml(marketLabelTh)} • ${escapeHtml(generatedAtThai)}`
+  ].join('\n');
+
+  const items = alerts.map((asset) => {
+    const tranche = asset.buyZoneStatus?.activeTranche;
+    const priceStr = formatPrice(asset.price, asset.currency);
+    const chgStr = formatSignedPct(asset.changePct);
+    const rsiStr = asset.rsi14 !== null ? `RSI ${asset.rsi14}` : 'RSI -';
+    const zoneLine = tranche
+      ? `🎯 เข้าโซน: <b>${escapeHtml(tranche.label)}</b> (${tranche.min}–${tranche.max}) • แบ่ง ${tranche.allocationPct}%`
+      : escapeHtml(asset.buyZoneStatus?.statusTextTh || '-');
+
+    return [
+      `${changeIcon(asset.changePct)} <b>${escapeHtml(asset.display)}</b> (${escapeHtml(asset.market)}) — <b>${escapeHtml(priceStr)}</b> (${escapeHtml(chgStr)})`,
+      `   ${zoneLine}`,
+      `   ${escapeHtml(asset.trend?.emoji || '⚪')} ${escapeHtml(asset.trend?.labelTh || '-')} | ${escapeHtml(rsiStr)} | เป้าพอร์ต ${asset.targetWeightPct}%`
+    ].join('\n');
+  });
+
+  const footer = [
+    '💡 <i>เช็กว่าไม้นี้ยังไม่ได้ซื้อก่อนกดคำสั่ง</i>',
+    isValidHttpUrl(dashboardUrl)
+      ? `📱 <a href="${escapeHtml(dashboardUrl.trim())}">เปิดดู Dashboard กราฟบนมือถือ</a>`
+      : ''
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const fullText = [header, '', items.join('\n\n'), '', footer].join('\n');
+  return splitByLength(fullText, 4000);
+}
+
 function buildSparklineSvg(values, isPositive) {
   if (!Array.isArray(values) || values.length < 2) {
     return '<svg viewBox="0 0 120 34" class="spark"><line x1="0" y1="17" x2="120" y2="17" stroke="#475569" stroke-width="1.5" stroke-dasharray="3 3"/></svg>';

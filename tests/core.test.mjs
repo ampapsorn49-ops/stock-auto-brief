@@ -7,7 +7,14 @@ import { fileURLToPath } from 'node:url';
 import { sma, ema, rsi, macd, evaluateBuyZones, analyzeAsset } from '../src/indicators.mjs';
 import { getFixtureCandles } from '../src/fixtureData.mjs';
 import { buildRuleBasedSummary } from '../src/aiSummary.mjs';
-import { escapeHtml, formatTelegramMessages, formatLineMessages, generateDashboardHtml } from '../src/formatters.mjs';
+import {
+  escapeHtml,
+  formatTelegramMessages,
+  formatLineMessages,
+  formatIntradayLineMessages,
+  formatIntradayTelegramMessages,
+  generateDashboardHtml
+} from '../src/formatters.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -165,4 +172,51 @@ test('formatters & summary: all 12 symbols, 4 LINE bubbles, Telegram <= 4000 cha
   assert.ok(html.includes('zone-status-caution'));
   assert.ok(html.includes('<svg'));
   assert.ok(html.includes('<polyline'));
+});
+
+test('completedTranches skips bought Tranche 1 for MSFT/GOOGL and intraday formatters produce valid payloads', async () => {
+  const configRaw = await fs.readFile(path.join(ROOT_DIR, 'config', 'portfolio.json'), 'utf8');
+  const config = JSON.parse(configRaw);
+
+  const msftCfg = config.holdings.find((h) => h.symbol === 'MSFT');
+  const googlCfg = config.holdings.find((h) => h.symbol === 'GOOGL');
+  const msft = analyzeAsset(msftCfg, getFixtureCandles('MSFT'));
+  const googl = analyzeAsset(googlCfg, getFixtureCandles('GOOGL'));
+
+  // Both have completedTranches: [1], so fixture prices (~439.91 and ~266.80) wait for Tranche 2
+  assert.equal(msft.buyZoneStatus.inZone, false);
+  assert.equal(msft.buyZoneStatus.nearestTranche.tranche, 2);
+  assert.equal(googl.buyZoneStatus.inZone, false);
+  assert.equal(googl.buyZoneStatus.nearestTranche.tranche, 2);
+
+  const recAlerts = config.recommended
+    .map((r) => analyzeAsset(r, getFixtureCandles(r.symbol)))
+    .filter((a) => a.buyZoneStatus.inZone);
+  assert.ok(recAlerts.length >= 1);
+
+  const lineIntraday = formatIntradayLineMessages(recAlerts, {
+    marketLabelTh: 'ระหว่างตลาดหุ้นสหรัฐฯ เปิด',
+    generatedAtThai: '15 ธ.ค. 2569 02:10 น.',
+    dashboardUrl: 'https://example.github.io/stock-auto-brief/'
+  });
+  assert.equal(lineIntraday.length, 1);
+  assert.equal(lineIntraday[0].type, 'flex');
+  assert.ok(lineIntraday[0].altText.length <= 400);
+  assert.equal(lineIntraday[0].contents.type, 'bubble');
+  const textNodes = collectLineTextNodes(lineIntraday);
+  assert.ok(textNodes.length > 5);
+  for (const txt of textNodes) {
+    assert.equal(typeof txt, 'string');
+    assert.ok(txt.trim().length > 0, 'Intraday LINE Flex text node must not be empty');
+  }
+
+  const tgIntraday = formatIntradayTelegramMessages(recAlerts, {
+    marketLabelTh: 'ระหว่างตลาดหุ้นสหรัฐฯ เปิด',
+    generatedAtThai: '15 ธ.ค. 2569 02:10 น.',
+    dashboardUrl: 'https://example.github.io/stock-auto-brief/'
+  });
+  assert.ok(tgIntraday.length >= 1);
+  for (const chunk of tgIntraday) {
+    assert.ok(chunk.length <= 4000);
+  }
 });

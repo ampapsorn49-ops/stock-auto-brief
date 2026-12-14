@@ -40,6 +40,7 @@
       "currency": "THB",
       "targetWeightPct": 15,
       "role": "Core Thai Defensive & Dividend",
+      "completedTranches": [],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (แนวรับจริงปัจจุบัน)", "min": 57.0, "max": 58.75, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (สำรองตลาดเท/หลัง XD)", "min": 54.0, "max": 56.5, "allocationPct": 35 },
@@ -54,6 +55,7 @@
       "currency": "USD",
       "targetWeightPct": 13,
       "role": "Core Cloud & Enterprise AI",
+      "completedTranches": [1],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (ถือแล้ว/DCA เบา)", "min": 430.0, "max": 445.0, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (รอเติมเมื่อย่อ)", "min": 405.0, "max": 425.0, "allocationPct": 35 },
@@ -68,6 +70,7 @@
       "currency": "USD",
       "targetWeightPct": 13,
       "role": "Core Cloud & Search Value",
+      "completedTranches": [1],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (ถือแล้ว/แนวรับ)", "min": 258.0, "max": 268.0, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (รอเติมหากหลุด $259)", "min": 240.0, "max": 255.0, "allocationPct": 35 },
@@ -82,6 +85,7 @@
       "currency": "USD",
       "targetWeightPct": 12,
       "role": "Core AI Foundry",
+      "completedTranches": [],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (รอย่อลึก-พอร์ตเดิมเยอะแล้ว)", "min": 305.0, "max": 315.0, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (แนวรับกลาง)", "min": 285.0, "max": 304.0, "allocationPct": 35 },
@@ -96,6 +100,7 @@
       "currency": "USD",
       "targetWeightPct": 10,
       "role": "Core AI Chips",
+      "completedTranches": [],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (รอเช็กฐาน $123/ข่าวส่งออก)", "min": 114.0, "max": 123.0, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (ย่อลึก)", "min": 102.0, "max": 113.0, "allocationPct": 35 },
@@ -158,6 +163,7 @@
       "currency": "USD",
       "targetWeightPct": 15,
       "role": "Core S&P 500 ETF (ค่าธรรมเนียม 0.03%)",
+      "completedTranches": [],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (DCA แนวรับระยะสั้น)", "min": 640.0, "max": 652.0, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (แนวรับหลัก)", "min": 625.0, "max": 635.0, "allocationPct": 35 },
@@ -172,6 +178,7 @@
       "currency": "USD",
       "targetWeightPct": 7,
       "role": "AWS Cloud #1 + Consumer",
+      "completedTranches": [],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (แนวรับระยะสั้น)", "min": 245.0, "max": 254.0, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (แนวรับเทรนด์หลัก)", "min": 232.0, "max": 244.0, "allocationPct": 35 },
@@ -186,6 +193,7 @@
       "currency": "USD",
       "targetWeightPct": 5,
       "role": "Gold Hedge ETF (กันกระแทกพอร์ตเทค)",
+      "completedTranches": [],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (แนวรับระยะสั้น)", "min": 335.0, "max": 342.0, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (แนวรับรอง)", "min": 325.0, "max": 334.0, "allocationPct": 35 },
@@ -200,6 +208,7 @@
       "currency": "USD",
       "targetWeightPct": 5,
       "role": "Value & Cash Fortress (ถ่วงดุลหุ้นเทค)",
+      "completedTranches": [],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (แนวรับ EMA50)", "min": 550.0, "max": 562.0, "allocationPct": 30 },
         { "tranche": 2, "label": "ไม้ 2 (ย่อปรับฐาน)", "min": 525.0, "max": 545.0, "allocationPct": 35 },

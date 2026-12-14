@@ -274,9 +274,13 @@ export function classifyTrend({ price, ema20, ema50, ema200, rsi14, macdHist }) 
  * Evaluate whether current price falls inside any configured buy tranche or how close it is.
  * @param {number|null} price
  * @param {Array<{tranche: number, label: string, min: number, max: number, allocationPct: number}>} buyZones
- * @param {{ holdOff?: boolean, holdOffReason?: string }} options
+ * @param {{ holdOff?: boolean, holdOffReason?: string, completedTranches?: number[] }} options
  */
-export function evaluateBuyZones(price, buyZones = [], { holdOff = false, holdOffReason = '' } = {}) {
+export function evaluateBuyZones(
+  price,
+  buyZones = [],
+  { holdOff = false, holdOffReason = '', completedTranches = [] } = {}
+) {
   if (holdOff) {
     return {
       inZone: false,
@@ -299,7 +303,20 @@ export function evaluateBuyZones(price, buyZones = [], { holdOff = false, holdOf
     };
   }
 
-  const activeTranche = buyZones.find((z) => price >= z.min && price <= z.max) || null;
+  const completedSet = new Set(Array.isArray(completedTranches) ? completedTranches : []);
+  const pendingZones = buyZones.filter((z) => !completedSet.has(z.tranche));
+  if (pendingZones.length === 0) {
+    return {
+      inZone: false,
+      holdOff: false,
+      activeTranche: null,
+      nearestTranche: null,
+      distanceToNearestPct: null,
+      statusTextTh: '✅ เก็บครบทุกไม้ตามแผนแล้ว'
+    };
+  }
+
+  const activeTranche = pendingZones.find((z) => price >= z.min && price <= z.max) || null;
   if (activeTranche) {
     return {
       inZone: true,
@@ -311,9 +328,9 @@ export function evaluateBuyZones(price, buyZones = [], { holdOff = false, holdOf
     };
   }
 
-  let nearestTranche = buyZones[0];
+  let nearestTranche = pendingZones[0];
   let minDist = Infinity;
-  for (const zone of buyZones) {
+  for (const zone of pendingZones) {
     const dist = price > zone.max ? price - zone.max : zone.min - price;
     if (dist < minDist) {
       minDist = dist;
@@ -366,7 +383,8 @@ export function analyzeAsset(assetConfig, fetchResult) {
       trend: classifyTrend({ price: null }),
       buyZoneStatus: evaluateBuyZones(null, assetConfig.buyZones, {
         holdOff: Boolean(assetConfig.holdOff),
-        holdOffReason: assetConfig.holdOffReason || ''
+        holdOffReason: assetConfig.holdOffReason || '',
+        completedTranches: assetConfig.completedTranches || []
       }),
       sparkline: []
     };
@@ -405,7 +423,8 @@ export function analyzeAsset(assetConfig, fetchResult) {
   });
   const buyZoneStatus = evaluateBuyZones(price, assetConfig.buyZones, {
     holdOff: Boolean(assetConfig.holdOff),
-    holdOffReason: assetConfig.holdOffReason || ''
+    holdOffReason: assetConfig.holdOffReason || '',
+    completedTranches: assetConfig.completedTranches || []
   });
 
   return {
