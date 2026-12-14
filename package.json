@@ -1,0 +1,15 @@
+{
+  "name": "stock-auto-brief",
+  "version": "1.0.0",
+  "description": "Zero-dependency automated stock analysis & daily market briefing for LINE OA, Telegram, and mobile Dashboard via GitHub Actions.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/index.mjs",
+    "dry-run": "node src/index.mjs --dry-run",
+    "dry-run:fixture": "node src/index.mjs --dry-run --fixture",
+    "test": "node --test tests/core.test.mjs"
+  }
+}
