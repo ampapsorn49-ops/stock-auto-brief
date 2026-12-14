@@ -1,1 +1,76 @@
+name: Intraday Smart Buy-Zone Alert
 
+on:
+  schedule:
+    # Thai SET intraday checks: 10:30, 11:30, 14:30, 15:30 ICT (UTC+7) Mon-Fri
+    - cron: '30 3,4,7,8 * * 1-5'
+    # Thai SET pre-close check: 16:15 ICT (UTC+7) Mon-Fri
+    - cron: '15 9 * * 1-5'
+    # US market evening checks: 21:45, 22:45, 23:45 ICT Mon-Fri & 00:45 ICT Tue-Sat
+    - cron: '45 14,15,16,17 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      market:
+        description: 'Market to check'
+        required: true
+        default: 'ALL'
+        type: choice
+        options:
+          - ALL
+          - TH
+          - US
+      force:
+        description: 'Ignore same-day duplicate check'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  intraday-alert:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check intraday buy zones and alert if triggered
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TWELVEDATA_API_KEY: ${{ secrets.TWELVEDATA_API_KEY }}
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+        run: |
+          FORCE_FLAG=""
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            MARKET="${{ github.event.inputs.market }}"
+            if [ "${{ github.event.inputs.force }}" = "true" ]; then
+              FORCE_FLAG="--force"
+            fi
+          elif [ "${{ github.event.schedule }}" = "45 14,15,16,17 * * 1-5" ]; then
+            MARKET="US"
+          else
+            MARKET="TH"
+          fi
+          echo "Running intraday alert check: market=$MARKET $FORCE_FLAG"
+          node src/intradayAlert.mjs --market="$MARKET" $FORCE_FLAG
+
+      - name: Save alert deduplication state
+        run: |
+          if [ -n "$(git status --porcelain state/alert-state.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/alert-state.json
+            git commit -m "chore: update intraday alert state"
+            git push
+          else
+            echo "No changes to state/alert-state.json"
+          fi
