@@ -1,12 +1,7 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "sentKeys": [
-    "MSFT:T2",
-    "NVDA:T1",
-    "AMZN:T1",
-    "GLD:T2",
-    "BRK-B:T1",
-    "GULF.BK:T1",
-    "GLD:T1"
+    "GLD:T1",
+    "BRK-B:T1"
   ]
 }
