@@ -1,8 +1,7 @@
 {
-  "date": "2026-12-18",
+  "date": "2026-12-19",
   "sentKeys": [
-    "GLD:T1",
-    "BRK-B:T1",
-    "WDC:TRIM"
+    "WDC:TRIM",
+    "GLD:T1"
   ]
 }
