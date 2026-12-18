@@ -62,7 +62,8 @@ function getMarketLabelTh(market) {
 
 function filterAssetsByMarket(assets, market) {
   return assets.filter((asset) => {
-    if (asset.holdOff) return false;
+    const canAlert = !asset.holdOff || typeof asset.trimAbove === 'number';
+    if (!canAlert) return false;
     if (market === 'TH') return asset.market === 'SET';
     if (market === 'US') return asset.market !== 'SET';
     return true;
@@ -118,22 +119,28 @@ async function main() {
   const newKeys = [];
 
   for (const asset of analyzed) {
-    if (!asset.ok || !asset.buyZoneStatus?.inZone || !asset.buyZoneStatus?.activeTranche) continue;
-    const key = `${asset.symbol}:T${asset.buyZoneStatus.activeTranche.tranche}`;
+    if (!asset.ok) continue;
+    const isBuyHit = !asset.holdOff && asset.buyZoneStatus?.inZone && asset.buyZoneStatus?.activeTranche;
+    const isTrimHit = Boolean(asset.buyZoneStatus?.trimTriggered);
+    if (!isBuyHit && !isTrimHit) continue;
+
+    const key = isBuyHit
+      ? `${asset.symbol}:T${asset.buyZoneStatus.activeTranche.tranche}`
+      : `${asset.symbol}:TRIM`;
     if (!opts.force && sentSet.has(key)) {
       console.log(`[Intraday] Skipping duplicate alert for ${key} (already sent today).`);
       continue;
     }
-    newAlerts.push(asset);
+    newAlerts.push({ ...asset, alertType: isBuyHit ? 'BUY' : 'TRIM' });
     newKeys.push(key);
   }
 
   if (newAlerts.length === 0) {
-    console.log('[Intraday] No new buy-zone triggers right now. Silent exit (0 messages sent).');
+    console.log('[Intraday] No new buy-zone or trim triggers right now. Silent exit (0 messages sent).');
     return;
   }
 
-  console.log(`[Intraday] Found ${newAlerts.length} new buy-zone alert(s): ${newKeys.join(', ')}`);
+  console.log(`[Intraday] Found ${newAlerts.length} new intraday alert(s): ${newKeys.join(', ')}`);
 
   const meta = {
     marketLabelTh: getMarketLabelTh(opts.market),

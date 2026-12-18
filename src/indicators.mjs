@@ -274,17 +274,34 @@ export function classifyTrend({ price, ema20, ema50, ema200, rsi14, macdHist }) 
  * Evaluate whether current price falls inside any configured buy tranche or how close it is.
  * @param {number|null} price
  * @param {Array<{tranche: number, label: string, min: number, max: number, allocationPct: number}>} buyZones
- * @param {{ holdOff?: boolean, holdOffReason?: string, completedTranches?: number[] }} options
+ * @param {{ holdOff?: boolean, holdOffReason?: string, completedTranches?: number[], trimAbove?: number|null }} options
  */
 export function evaluateBuyZones(
   price,
   buyZones = [],
-  { holdOff = false, holdOffReason = '', completedTranches = [] } = {}
+  { holdOff = false, holdOffReason = '', completedTranches = [], trimAbove = null } = {}
 ) {
+  const trimTriggered =
+    typeof trimAbove === 'number' && price !== null && price !== undefined && price >= trimAbove;
+
   if (holdOff) {
+    if (trimTriggered) {
+      return {
+        inZone: false,
+        holdOff: true,
+        trimTriggered: true,
+        trimAbove,
+        activeTranche: null,
+        nearestTranche: null,
+        distanceToNearestPct: null,
+        statusTextTh: `💰 ราคาทะลุเป้าแบ่งขาย (${trimAbove}) — พิจารณาลดสัดส่วนทำกำไร`
+      };
+    }
     return {
       inZone: false,
       holdOff: true,
+      trimTriggered: false,
+      trimAbove,
       activeTranche: null,
       nearestTranche: null,
       distanceToNearestPct: null,
@@ -296,6 +313,8 @@ export function evaluateBuyZones(
     return {
       inZone: false,
       holdOff: false,
+      trimTriggered,
+      trimAbove,
       activeTranche: null,
       nearestTranche: null,
       distanceToNearestPct: null,
@@ -309,6 +328,8 @@ export function evaluateBuyZones(
     return {
       inZone: false,
       holdOff: false,
+      trimTriggered,
+      trimAbove,
       activeTranche: null,
       nearestTranche: null,
       distanceToNearestPct: null,
@@ -321,6 +342,8 @@ export function evaluateBuyZones(
     return {
       inZone: true,
       holdOff: false,
+      trimTriggered,
+      trimAbove,
       activeTranche,
       nearestTranche: activeTranche,
       distanceToNearestPct: 0,
@@ -351,6 +374,8 @@ export function evaluateBuyZones(
   return {
     inZone: false,
     holdOff: false,
+    trimTriggered,
+    trimAbove,
     activeTranche: null,
     nearestTranche,
     distanceToNearestPct: distancePct,
@@ -384,7 +409,8 @@ export function analyzeAsset(assetConfig, fetchResult) {
       buyZoneStatus: evaluateBuyZones(null, assetConfig.buyZones, {
         holdOff: Boolean(assetConfig.holdOff),
         holdOffReason: assetConfig.holdOffReason || '',
-        completedTranches: assetConfig.completedTranches || []
+        completedTranches: assetConfig.completedTranches || [],
+        trimAbove: assetConfig.trimAbove ?? null
       }),
       sparkline: []
     };
@@ -424,7 +450,8 @@ export function analyzeAsset(assetConfig, fetchResult) {
   const buyZoneStatus = evaluateBuyZones(price, assetConfig.buyZones, {
     holdOff: Boolean(assetConfig.holdOff),
     holdOffReason: assetConfig.holdOffReason || '',
-    completedTranches: assetConfig.completedTranches || []
+    completedTranches: assetConfig.completedTranches || [],
+    trimAbove: assetConfig.trimAbove ?? null
   });
 
   return {

@@ -38,7 +38,7 @@
       "name": "Gulf Development PCL",
       "market": "SET",
       "currency": "THB",
-      "targetWeightPct": 15,
+      "targetWeightPct": 13,
       "role": "Core Thai Defensive & Dividend",
       "completedTranches": [],
       "buyZones": [
@@ -48,12 +48,27 @@
       ]
     },
     {
+      "symbol": "VOO",
+      "display": "VOO",
+      "name": "Vanguard S&P 500 ETF",
+      "market": "NYSE Arca",
+      "currency": "USD",
+      "targetWeightPct": 15,
+      "role": "Core S&P 500 ETF (ค่าธรรมเนียม 0.03%)",
+      "completedTranches": [1],
+      "buyZones": [
+        { "tranche": 1, "label": "ไม้ 1 (DCA แนวรับระยะสั้น)", "min": 640.0, "max": 652.0, "allocationPct": 30 },
+        { "tranche": 2, "label": "ไม้ 2 (แนวรับหลัก)", "min": 625.0, "max": 638.0, "allocationPct": 35 },
+        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 595.0, "max": 620.0, "allocationPct": 35 }
+      ]
+    },
+    {
       "symbol": "MSFT",
       "display": "MSFT",
       "name": "Microsoft Corporation",
       "market": "NASDAQ",
       "currency": "USD",
-      "targetWeightPct": 13,
+      "targetWeightPct": 11,
       "role": "Core Cloud & Enterprise AI",
       "completedTranches": [1],
       "buyZones": [
@@ -68,7 +83,7 @@
       "name": "Alphabet Inc. (Class A)",
       "market": "NASDAQ",
       "currency": "USD",
-      "targetWeightPct": 13,
+      "targetWeightPct": 11,
       "role": "Core Cloud & Search Value",
       "completedTranches": [1],
       "buyZones": [
@@ -83,13 +98,13 @@
       "name": "Taiwan Semiconductor (TSMC)",
       "market": "NYSE",
       "currency": "USD",
-      "targetWeightPct": 12,
+      "targetWeightPct": 10,
       "role": "Core AI Foundry",
       "completedTranches": [],
       "buyZones": [
-        { "tranche": 1, "label": "ไม้ 1 (รอย่อลึก-พอร์ตเดิมเยอะแล้ว)", "min": 305.0, "max": 315.0, "allocationPct": 30 },
-        { "tranche": 2, "label": "ไม้ 2 (แนวรับกลาง)", "min": 285.0, "max": 304.0, "allocationPct": 35 },
-        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 260.0, "max": 284.0, "allocationPct": 35 }
+        { "tranche": 1, "label": "ไม้ 1 (รอย่อพักตัว-พอร์ตเดิมเยอะแล้ว)", "min": 315.0, "max": 330.0, "allocationPct": 30 },
+        { "tranche": 2, "label": "ไม้ 2 (แนวรับกลาง)", "min": 290.0, "max": 314.0, "allocationPct": 35 },
+        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 265.0, "max": 289.0, "allocationPct": 35 }
       ]
     },
     {
@@ -98,13 +113,13 @@
       "name": "NVIDIA Corporation",
       "market": "NASDAQ",
       "currency": "USD",
-      "targetWeightPct": 10,
+      "targetWeightPct": 9,
       "role": "Core AI Chips",
       "completedTranches": [],
       "buyZones": [
-        { "tranche": 1, "label": "ไม้ 1 (รอเช็กฐาน $123/ข่าวส่งออก)", "min": 114.0, "max": 123.0, "allocationPct": 30 },
-        { "tranche": 2, "label": "ไม้ 2 (ย่อลึก)", "min": 102.0, "max": 113.0, "allocationPct": 35 },
-        { "tranche": 3, "label": "ไม้ 3 (Deep Value)", "min": 90.0, "max": 101.0, "allocationPct": 35 }
+        { "tranche": 1, "label": "ไม้ 1 (รอย่อหลังดีดแรง)", "min": 118.0, "max": 126.0, "allocationPct": 30 },
+        { "tranche": 2, "label": "ไม้ 2 (ย่อลึก)", "min": 105.0, "max": 117.0, "allocationPct": 35 },
+        { "tranche": 3, "label": "ไม้ 3 (Deep Value)", "min": 92.0, "max": 104.0, "allocationPct": 35 }
       ]
     },
     {
@@ -116,7 +131,8 @@
       "targetWeightPct": 2,
       "role": "Cyclical NAND Satellite",
       "holdOff": true,
-      "holdOffReason": "สัดส่วนในพอร์ตสูงแล้ว (20%+) + ขาลงวัฏจักร NAND — งดถัว รอสร้างฐานนิ่ง",
+      "trimAbove": 95.0,
+      "holdOffReason": "สัดส่วนในพอร์ตสูงแล้ว (18%+) + วัฏจักร NAND ผันผวน — งดถัว รอเด้งแบ่งลดสัดส่วน",
       "buyZones": [
         { "tranche": 1, "label": "โซนอ้างอิง 1 (รอสร้างฐาน)", "min": 65.0, "max": 74.0, "allocationPct": 50 },
         { "tranche": 2, "label": "โซนอ้างอิง 2 (Deep Value)", "min": 55.0, "max": 64.0, "allocationPct": 50 }
@@ -131,6 +147,7 @@
       "targetWeightPct": 2,
       "role": "Cyclical AI Storage (HDD)",
       "holdOff": true,
+      "trimAbove": 340.0,
       "holdOffReason": "หุ้นวัฏจักร + ซ้ำกลุ่ม Storage กับ SNDK — ถือดูแนวโน้ม ยังไม่ควรเติม",
       "buyZones": [
         { "tranche": 1, "label": "โซนอ้างอิง (ย่อลึก)", "min": 220.0, "max": 250.0, "allocationPct": 100 }
@@ -156,48 +173,18 @@
   ],
   "recommended": [
     {
-      "symbol": "VOO",
-      "display": "VOO",
-      "name": "Vanguard S&P 500 ETF",
-      "market": "NYSE Arca",
-      "currency": "USD",
-      "targetWeightPct": 15,
-      "role": "Core S&P 500 ETF (ค่าธรรมเนียม 0.03%)",
-      "completedTranches": [],
-      "buyZones": [
-        { "tranche": 1, "label": "ไม้ 1 (DCA แนวรับระยะสั้น)", "min": 640.0, "max": 652.0, "allocationPct": 30 },
-        { "tranche": 2, "label": "ไม้ 2 (แนวรับหลัก)", "min": 625.0, "max": 635.0, "allocationPct": 35 },
-        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 595.0, "max": 615.0, "allocationPct": 35 }
-      ]
-    },
-    {
-      "symbol": "AMZN",
-      "display": "AMZN",
-      "name": "Amazon.com Inc.",
-      "market": "NASDAQ",
-      "currency": "USD",
-      "targetWeightPct": 7,
-      "role": "AWS Cloud #1 + Consumer",
-      "completedTranches": [],
-      "buyZones": [
-        { "tranche": 1, "label": "ไม้ 1 (แนวรับระยะสั้น)", "min": 245.0, "max": 254.0, "allocationPct": 30 },
-        { "tranche": 2, "label": "ไม้ 2 (แนวรับเทรนด์หลัก)", "min": 232.0, "max": 244.0, "allocationPct": 35 },
-        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 210.0, "max": 228.0, "allocationPct": 35 }
-      ]
-    },
-    {
       "symbol": "GLD",
       "display": "GLD",
       "name": "SPDR Gold Shares ETF",
       "market": "NYSE Arca",
       "currency": "USD",
-      "targetWeightPct": 5,
-      "role": "Gold Hedge ETF (กันกระแทกพอร์ตเทค)",
+      "targetWeightPct": 6,
+      "role": "ทองคำหลบภัย (Gold Hedge ETF)",
       "completedTranches": [],
       "buyZones": [
-        { "tranche": 1, "label": "ไม้ 1 (แนวรับระยะสั้น)", "min": 335.0, "max": 342.0, "allocationPct": 30 },
-        { "tranche": 2, "label": "ไม้ 2 (แนวรับรอง)", "min": 325.0, "max": 334.0, "allocationPct": 35 },
-        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 310.0, "max": 324.0, "allocationPct": 35 }
+        { "tranche": 1, "label": "ไม้ 1 (แนวรับระยะสั้น)", "min": 330.0, "max": 338.0, "allocationPct": 30 },
+        { "tranche": 2, "label": "ไม้ 2 (แนวรับรอง)", "min": 318.0, "max": 329.0, "allocationPct": 35 },
+        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 305.0, "max": 317.0, "allocationPct": 35 }
       ]
     },
     {
@@ -206,13 +193,58 @@
       "name": "Berkshire Hathaway Class B",
       "market": "NYSE",
       "currency": "USD",
-      "targetWeightPct": 5,
-      "role": "Value & Cash Fortress (ถ่วงดุลหุ้นเทค)",
+      "targetWeightPct": 6,
+      "role": "กลุ่มคุณค่า/ประกัน/เงินสดหนา (Berkshire)",
       "completedTranches": [],
       "buyZones": [
         { "tranche": 1, "label": "ไม้ 1 (แนวรับ EMA50)", "min": 550.0, "max": 562.0, "allocationPct": 30 },
-        { "tranche": 2, "label": "ไม้ 2 (ย่อปรับฐาน)", "min": 525.0, "max": 545.0, "allocationPct": 35 },
-        { "tranche": 3, "label": "ไม้ 3 (แนวรับใหญ่ EMA200)", "min": 505.0, "max": 520.0, "allocationPct": 35 }
+        { "tranche": 2, "label": "ไม้ 2 (ย่อปรับฐาน)", "min": 525.0, "max": 548.0, "allocationPct": 35 },
+        { "tranche": 3, "label": "ไม้ 3 (แนวรับใหญ่ EMA200)", "min": 505.0, "max": 524.0, "allocationPct": 35 }
+      ]
+    },
+    {
+      "symbol": "XLV",
+      "display": "XLV",
+      "name": "Health Care Select Sector SPDR Fund",
+      "market": "NYSE Arca",
+      "currency": "USD",
+      "targetWeightPct": 6,
+      "role": "กลุ่มสุขภาพ & ยาสหรัฐฯ (Health Care ETF)",
+      "completedTranches": [],
+      "buyZones": [
+        { "tranche": 1, "label": "ไม้ 1 (โซนย่อ Oversold)", "min": 172.0, "max": 176.0, "allocationPct": 30 },
+        { "tranche": 2, "label": "ไม้ 2 (แนวรับหลัก)", "min": 166.0, "max": 171.5, "allocationPct": 35 },
+        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 158.0, "max": 165.5, "allocationPct": 35 }
+      ]
+    },
+    {
+      "symbol": "V",
+      "display": "V",
+      "name": "Visa Inc.",
+      "market": "NYSE",
+      "currency": "USD",
+      "targetWeightPct": 4,
+      "role": "ระบบชำระเงินระดับโลก (Visa — Financials)",
+      "completedTranches": [],
+      "buyZones": [
+        { "tranche": 1, "label": "ไม้ 1 (แนวรับ 20-Day SMA)", "min": 408.0, "max": 418.0, "allocationPct": 30 },
+        { "tranche": 2, "label": "ไม้ 2 (แนวรับใหญ่)", "min": 392.0, "max": 407.0, "allocationPct": 35 },
+        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 375.0, "max": 391.0, "allocationPct": 35 }
+      ]
+    },
+    {
+      "symbol": "WMT",
+      "display": "WMT",
+      "name": "Walmart Inc.",
+      "market": "NASDAQ",
+      "currency": "USD",
+      "targetWeightPct": 4,
+      "role": "ค้าปลีกสินค้าจำเป็น (Walmart — Consumer Staples)",
+      "completedTranches": [],
+      "buyZones": [
+        { "tranche": 1, "label": "ไม้ 1 (แนวรับระยะสั้น)", "min": 117.0, "max": 120.5, "allocationPct": 30 },
+        { "tranche": 2, "label": "ไม้ 2 (แนวรับรอง)", "min": 112.0, "max": 116.5, "allocationPct": 35 },
+        { "tranche": 3, "label": "ไม้ 3 (ย่อลึก)", "min": 105.0, "max": 111.5, "allocationPct": 35 }
       ]
     }
   ]

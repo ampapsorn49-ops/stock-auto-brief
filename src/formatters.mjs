@@ -154,7 +154,7 @@ export function formatTelegramMessages(report, { dashboardUrl = '' } = {}) {
   ];
 
   if (recommendedList.length > 0) {
-    sections.push('', `⭐ <b>ตัวแนะนำเสริมพอร์ต &amp; โซนซื้อ (${recommendedList.length} ตัว)</b>`, recommendedBlock);
+    sections.push('', `🌿 <b>ตัวแนะนำนอกกลุ่ม AI (${recommendedList.length} ตัว)</b>`, recommendedBlock);
   }
 
   if (cautionList.length > 0) {
@@ -220,14 +220,15 @@ function buildLineStockRow(asset, { showBuyZone = false } = {}) {
   ];
 
   if (showBuyZone && asset.ok && asset.buyZoneStatus) {
+    const isTrim = Boolean(asset.buyZoneStatus.trimTriggered);
     const isHoldOff = Boolean(asset.buyZoneStatus.holdOff);
     const isHit = Boolean(asset.buyZoneStatus.inZone);
     contents.push({
       type: 'text',
       text: safeText(asset.buyZoneStatus.statusTextTh),
       size: 'xs',
-      weight: isHit || isHoldOff ? 'bold' : 'regular',
-      color: isHoldOff ? '#dc2626' : isHit ? '#0284c7' : '#64748b',
+      weight: isHit || isHoldOff || isTrim ? 'bold' : 'regular',
+      color: isTrim ? '#b45309' : isHoldOff ? '#dc2626' : isHit ? '#0284c7' : '#64748b',
       wrap: true,
       margin: 'xs'
     });
@@ -398,22 +399,23 @@ export function formatLineMessages(report, { dashboardUrl = '' } = {}) {
     header: {
       type: 'box',
       layout: 'vertical',
-      backgroundColor: '#0c4a6e',
+      backgroundColor: '#065f46',
       paddingAll: '14px',
       contents: [
         {
           type: 'text',
-          text: safeText(`⭐ ตัวแนะนำกระจายพอร์ต (${recommendedList.length} ตัว)`),
+          text: safeText(`🌿 ตัวแนะนำนอกกลุ่ม AI (${recommendedList.length} ตัว)`),
           color: '#ffffff',
           weight: 'bold',
           size: 'md'
         },
         {
           type: 'text',
-          text: 'แจ้งเตือนเมื่อราคาลงเข้าโซนแบ่งไม้',
-          color: '#bae6fd',
+          text: 'กระจายความเสี่ยงสู่ทองคำ/สุขภาพ/การเงิน/ค้าปลีก',
+          color: '#a7f3d0',
           size: 'xs',
-          margin: 'xs'
+          margin: 'xs',
+          wrap: true
         }
       ]
     },
@@ -485,10 +487,13 @@ export function formatIntradayLineMessages(
   { marketLabelTh = 'ตลาดเปิด', generatedAtThai = '-', dashboardUrl = '' } = {}
 ) {
   const rows = alerts.map((asset) => {
+    const isTrim = asset.alertType === 'TRIM' || Boolean(asset.buyZoneStatus?.trimTriggered);
     const tranche = asset.buyZoneStatus?.activeTranche;
-    const zoneDesc = tranche
-      ? `🎯 ${tranche.label} (${tranche.min}–${tranche.max}) • แบ่ง ${tranche.allocationPct}%`
-      : safeText(asset.buyZoneStatus?.statusTextTh);
+    const zoneDesc = isTrim
+      ? `💰 ถึงเป้าแบ่งขาย/ลดสัดส่วน (> ${asset.buyZoneStatus?.trimAbove ?? asset.trimAbove})`
+      : tranche
+        ? `🎯 ${tranche.label} (${tranche.min}–${tranche.max}) • แบ่ง ${tranche.allocationPct}%`
+        : safeText(asset.buyZoneStatus?.statusTextTh);
     const chgColor = asset.changePct > 0 ? '#16a34a' : asset.changePct < 0 ? '#dc2626' : '#475569';
     const rsiStr = asset.rsi14 !== null ? `RSI ${asset.rsi14}` : 'RSI -';
 
@@ -535,7 +540,7 @@ export function formatIntradayLineMessages(
           text: safeText(zoneDesc),
           size: 'xs',
           weight: 'bold',
-          color: '#0284c7',
+          color: isTrim ? '#b45309' : '#0284c7',
           wrap: true,
           margin: 'xs'
         },
@@ -551,6 +556,15 @@ export function formatIntradayLineMessages(
     };
   });
 
+  const hasTrim = alerts.some((a) => a.alertType === 'TRIM' || a.buyZoneStatus?.trimTriggered);
+  const hasBuy = alerts.some((a) => a.alertType !== 'TRIM' && !a.buyZoneStatus?.trimTriggered);
+  const headerTitle =
+    hasTrim && hasBuy
+      ? `🚨 แจ้งเตือนด่วน! โซนซื้อ & แบ่งขาย (${alerts.length} ตัว)`
+      : hasTrim
+        ? `💰 แจ้งเตือน! ถึงเป้าแบ่งขายลดสัดส่วน (${alerts.length} ตัว)`
+        : `🚨 แจ้งเตือนด่วน! เข้าโซนซื้อ (${alerts.length} ตัว)`;
+
   const bubble = {
     type: 'bubble',
     size: 'mega',
@@ -562,7 +576,7 @@ export function formatIntradayLineMessages(
       contents: [
         {
           type: 'text',
-          text: safeText(`🚨 แจ้งเตือนด่วน! เข้าโซนซื้อ (${alerts.length} ตัว)`),
+          text: safeText(headerTitle),
           color: '#ffffff',
           weight: 'bold',
           size: 'md',
@@ -642,13 +656,16 @@ export function formatIntradayTelegramMessages(
   ].join('\n');
 
   const items = alerts.map((asset) => {
+    const isTrim = asset.alertType === 'TRIM' || Boolean(asset.buyZoneStatus?.trimTriggered);
     const tranche = asset.buyZoneStatus?.activeTranche;
     const priceStr = formatPrice(asset.price, asset.currency);
     const chgStr = formatSignedPct(asset.changePct);
     const rsiStr = asset.rsi14 !== null ? `RSI ${asset.rsi14}` : 'RSI -';
-    const zoneLine = tranche
-      ? `🎯 เข้าโซน: <b>${escapeHtml(tranche.label)}</b> (${tranche.min}–${tranche.max}) • แบ่ง ${tranche.allocationPct}%`
-      : escapeHtml(asset.buyZoneStatus?.statusTextTh || '-');
+    const zoneLine = isTrim
+      ? `💰 ถึงเป้าแบ่งขาย/ลดสัดส่วน (> ${asset.buyZoneStatus?.trimAbove ?? asset.trimAbove})`
+      : tranche
+        ? `🎯 เข้าโซน: <b>${escapeHtml(tranche.label)}</b> (${tranche.min}–${tranche.max}) • แบ่ง ${tranche.allocationPct}%`
+        : escapeHtml(asset.buyZoneStatus?.statusTextTh || '-');
 
     return [
       `${changeIcon(asset.changePct)} <b>${escapeHtml(asset.display)}</b> (${escapeHtml(asset.market)}) — <b>${escapeHtml(priceStr)}</b> (${escapeHtml(chgStr)})`,
@@ -976,7 +993,7 @@ export function generateDashboardHtml(report) {
       ${(report.holdings || []).map(renderDashboardCard).join('')}
     </section>
 
-    <h2>⭐ ตัวแนะนำกระจายพอร์ต &amp; โซนเข้าซื้อ (${(report.recommended || []).length} ตัว)</h2>
+    <h2>🌿 ตัวแนะนำนอกกลุ่ม AI &amp; โซนเข้าซื้อ (${(report.recommended || []).length} ตัว)</h2>
     <section class="cards-grid">
       ${(report.recommended || []).map(renderDashboardCard).join('')}
     </section>

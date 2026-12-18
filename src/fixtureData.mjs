@@ -5,24 +5,26 @@
 
 const FIXTURE_PROFILES = {
   '^SET.BK': { endPrice: 1412.5, startPrice: 1355.0, days: 250, volatility: 0.008, highMult: 1.04 },
-  '^GSPC': { endPrice: 6045.2, startPrice: 5420.0, days: 250, volatility: 0.009, highMult: 1.03 },
-  '^IXIC': { endPrice: 19680.4, startPrice: 17450.0, days: 250, volatility: 0.012, highMult: 1.05 },
-  'USDTHB=X': { endPrice: 34.15, startPrice: 33.6, days: 250, volatility: 0.004, highMult: 1.03 },
+  '^GSPC': { endPrice: 7197.0, startPrice: 6350.0, days: 250, volatility: 0.009, highMult: 1.03 },
+  '^IXIC': { endPrice: 24420.0, startPrice: 21450.0, days: 250, volatility: 0.012, highMult: 1.05 },
+  'USDTHB=X': { endPrice: 34.13, startPrice: 33.6, days: 250, volatility: 0.004, highMult: 1.03 },
   'GULF.BK': { endPrice: 59.25, startPrice: 46.5, days: 250, volatility: 0.014, highMult: 1.16 },
-  NVDA: { endPrice: 127.53, startPrice: 162.0, days: 250, volatility: 0.022, highMult: 1.45 },
-  TSM: { endPrice: 330.97, startPrice: 275.0, days: 250, volatility: 0.018, highMult: 1.14 },
-  WDC: { endPrice: 303.89, startPrice: 148.0, days: 250, volatility: 0.025, highMult: 1.55 },
-  MSFT: { endPrice: 439.91, startPrice: 495.0, days: 250, volatility: 0.014, highMult: 1.27 },
-  GOOGL: { endPrice: 266.8, startPrice: 315.0, days: 250, volatility: 0.017, highMult: 1.38 },
-  SNDK: { endPrice: 85.59, startPrice: 195.0, days: 250, volatility: 0.032, highMult: 2.2 },
+  VOO: { endPrice: 660.95, startPrice: 575.0, days: 250, volatility: 0.009, highMult: 1.04 },
+  NVDA: { endPrice: 137.77, startPrice: 162.0, days: 250, volatility: 0.022, highMult: 1.45 },
+  TSM: { endPrice: 357.07, startPrice: 275.0, days: 250, volatility: 0.018, highMult: 1.14 },
+  WDC: { endPrice: 328.5, startPrice: 148.0, days: 250, volatility: 0.025, highMult: 1.55 },
+  MSFT: { endPrice: 439.2, startPrice: 495.0, days: 250, volatility: 0.014, highMult: 1.27 },
+  GOOGL: { endPrice: 279.92, startPrice: 315.0, days: 250, volatility: 0.017, highMult: 1.38 },
+  SNDK: { endPrice: 89.2, startPrice: 195.0, days: 250, volatility: 0.032, highMult: 2.2 },
   MGOL: { endPrice: 12.05, startPrice: 13.4, days: 42, volatility: 0.026, highMult: 1.22 },
-  VOO: { endPrice: 649.5, startPrice: 575.0, days: 250, volatility: 0.009, highMult: 1.04 },
-  AMZN: { endPrice: 252.39, startPrice: 215.0, days: 250, volatility: 0.016, highMult: 1.13 },
-  GLD: { endPrice: 340.8, startPrice: 270.0, days: 250, volatility: 0.011, highMult: 1.08 },
-  'BRK-B': { endPrice: 560.72, startPrice: 495.0, days: 250, volatility: 0.009, highMult: 1.07 }
+  GLD: { endPrice: 335.09, startPrice: 270.0, days: 250, volatility: 0.011, highMult: 1.08 },
+  'BRK-B': { endPrice: 566.62, startPrice: 495.0, days: 250, volatility: 0.009, highMult: 1.07 },
+  XLV: { endPrice: 174.8, startPrice: 162.0, days: 250, volatility: 0.009, highMult: 1.07 },
+  V: { endPrice: 423.64, startPrice: 365.0, days: 250, volatility: 0.01, highMult: 1.04 },
+  WMT: { endPrice: 119.6, startPrice: 98.0, days: 250, volatility: 0.01, highMult: 1.08 }
 };
 
-function getTradingDates(count, endDateStr = '2026-12-14') {
+function getTradingDates(count, endDateStr = '2026-12-18') {
   const dates = [];
   const cursor = new Date(`${endDateStr}T00:00:00Z`);
   while (dates.length < count) {

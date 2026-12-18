@@ -35,11 +35,11 @@ function collectLineTextNodes(node, results = []) {
   return results;
 }
 
-test('portfolio config target weights across holdings + watchlist + recommended sum to 100%', async () => {
+test('portfolio config target weights across 14 assets (holdings + watchlist + recommended) sum to 100%', async () => {
   const configRaw = await fs.readFile(path.join(ROOT_DIR, 'config', 'portfolio.json'), 'utf8');
   const config = JSON.parse(configRaw);
   const all = [...(config.holdings || []), ...(config.watchlist || []), ...(config.recommended || [])];
-  assert.equal(all.length, 12);
+  assert.equal(all.length, 14);
   const sum = all.reduce((acc, a) => acc + Number(a.targetWeightPct || 0), 0);
   assert.equal(sum, 100);
 });
@@ -86,7 +86,7 @@ test('analyzeAsset handles short-history holdOff asset (MGOL < 200 days) cleanly
   assert.ok(result.buyZoneStatus.statusTextTh.includes('งดเข้าเพิ่ม'));
 });
 
-test('evaluateBuyZones detects active tranche, distances, and enforces holdOff guardrail', () => {
+test('evaluateBuyZones detects active tranche, holdOff guardrail, and trimAbove trigger', () => {
   const zones = [
     { tranche: 1, label: 'ไม้ 1', min: 430, max: 445, allocationPct: 30 },
     { tranche: 2, label: 'ไม้ 2', min: 405, max: 425, allocationPct: 35 }
@@ -95,12 +95,20 @@ test('evaluateBuyZones detects active tranche, distances, and enforces holdOff g
   const inside = evaluateBuyZones(439.91, zones);
   assert.equal(inside.inZone, true);
   assert.equal(inside.holdOff, false);
+  assert.equal(inside.trimTriggered, false);
   assert.equal(inside.activeTranche.tranche, 1);
 
   const blocked = evaluateBuyZones(439.91, zones, { holdOff: true, holdOffReason: 'สัดส่วนสูงเกิน' });
   assert.equal(blocked.inZone, false);
   assert.equal(blocked.holdOff, true);
+  assert.equal(blocked.trimTriggered, false);
   assert.ok(blocked.statusTextTh.includes('งดเข้าเพิ่ม'));
+
+  const trimHit = evaluateBuyZones(96.5, [], { holdOff: true, holdOffReason: 'งดถัว', trimAbove: 95.0 });
+  assert.equal(trimHit.inZone, false);
+  assert.equal(trimHit.holdOff, true);
+  assert.equal(trimHit.trimTriggered, true);
+  assert.ok(trimHit.statusTextTh.includes('ทะลุเป้าแบ่งขาย'));
 
   const above = evaluateBuyZones(460, zones);
   assert.equal(above.inZone, false);
@@ -114,7 +122,7 @@ test('evaluateBuyZones detects active tranche, distances, and enforces holdOff g
   assert.ok(below.statusTextTh.includes('ต่ำกว่าโซน'));
 });
 
-test('formatters & summary: all 12 symbols, 4 LINE bubbles, Telegram <= 4000 chars, holdOff never triggers buy', async () => {
+test('formatters & summary: all 14 symbols, 4 LINE bubbles, Telegram <= 4000 chars, holdOff never triggers buy', async () => {
   assert.equal(escapeHtml('A & B <test>'), 'A &amp; B &lt;test&gt;');
 
   const configRaw = await fs.readFile(path.join(ROOT_DIR, 'config', 'portfolio.json'), 'utf8');
@@ -123,7 +131,7 @@ test('formatters & summary: all 12 symbols, 4 LINE bubbles, Telegram <= 4000 cha
   const report = {
     session: 'all',
     sessionLabelTh: 'สรุปรอบรวม • ตลาดไทย & สหรัฐฯ',
-    generatedAtThai: '14 ธ.ค. 2569 22:18 น.',
+    generatedAtThai: '18 ธ.ค. 2569 14:58 น.',
     strategy: config.strategy,
     indices: config.indices.map((idx) => analyzeAsset(idx, getFixtureCandles(idx.symbol))),
     holdings: config.holdings.map((h) => analyzeAsset(h, getFixtureCandles(h.symbol))),
@@ -134,12 +142,13 @@ test('formatters & summary: all 12 symbols, 4 LINE bubbles, Telegram <= 4000 cha
   };
   report.summaryText = buildRuleBasedSummary(report);
 
-  // Verify holdOff stocks appear under caution, not under buy alerts
   assert.ok(report.summaryText.includes('⛔ กลุ่มงดถัว/เฝ้าระวัง: SNDK, WDC, MGOL'));
   assert.ok(!report.summaryText.includes('เข้าโซนเติม: SNDK'));
   assert.ok(!report.summaryText.includes('เข้าโซนซื้อ: MGOL'));
 
-  const expectedSymbols = ['GULF', 'MSFT', 'GOOGL', 'TSM', 'NVDA', 'SNDK', 'WDC', 'MGOL', 'VOO', 'AMZN', 'GLD', 'BRK-B'];
+  const expectedSymbols = [
+    'GULF', 'VOO', 'MSFT', 'GOOGL', 'TSM', 'NVDA', 'SNDK', 'WDC', 'MGOL', 'GLD', 'BRK-B', 'XLV', 'V', 'WMT'
+  ];
 
   const tgMsgs = formatTelegramMessages(report, { dashboardUrl: 'https://example.github.io/stock-auto-brief/' });
   assert.ok(tgMsgs.length >= 1);
@@ -174,48 +183,56 @@ test('formatters & summary: all 12 symbols, 4 LINE bubbles, Telegram <= 4000 cha
   assert.ok(html.includes('<polyline'));
 });
 
-test('completedTranches skips bought Tranche 1 for MSFT/GOOGL and intraday formatters produce valid payloads', async () => {
+test('completedTranches skips bought Tranche 1 for VOO/MSFT/GOOGL and intraday formatters handle BUY + TRIM', async () => {
   const configRaw = await fs.readFile(path.join(ROOT_DIR, 'config', 'portfolio.json'), 'utf8');
   const config = JSON.parse(configRaw);
 
-  const msftCfg = config.holdings.find((h) => h.symbol === 'MSFT');
-  const googlCfg = config.holdings.find((h) => h.symbol === 'GOOGL');
-  const msft = analyzeAsset(msftCfg, getFixtureCandles('MSFT'));
-  const googl = analyzeAsset(googlCfg, getFixtureCandles('GOOGL'));
-
-  // Both have completedTranches: [1], so fixture prices (~439.91 and ~266.80) wait for Tranche 2
-  assert.equal(msft.buyZoneStatus.inZone, false);
-  assert.equal(msft.buyZoneStatus.nearestTranche.tranche, 2);
-  assert.equal(googl.buyZoneStatus.inZone, false);
-  assert.equal(googl.buyZoneStatus.nearestTranche.tranche, 2);
+  for (const sym of ['VOO', 'MSFT', 'GOOGL']) {
+    const cfg = config.holdings.find((h) => h.symbol === sym);
+    const analyzed = analyzeAsset(cfg, getFixtureCandles(sym));
+    assert.equal(analyzed.buyZoneStatus.inZone, false, `${sym} should skip bought Tranche 1`);
+    assert.equal(analyzed.buyZoneStatus.nearestTranche.tranche, 2, `${sym} should target Tranche 2`);
+  }
 
   const recAlerts = config.recommended
     .map((r) => analyzeAsset(r, getFixtureCandles(r.symbol)))
-    .filter((a) => a.buyZoneStatus.inZone);
+    .filter((a) => a.buyZoneStatus.inZone)
+    .map((a) => ({ ...a, alertType: 'BUY' }));
   assert.ok(recAlerts.length >= 1);
 
-  const lineIntraday = formatIntradayLineMessages(recAlerts, {
+  const sndkCfg = config.holdings.find((h) => h.symbol === 'SNDK');
+  const sndkFakeHigh = {
+    source: 'test',
+    candles: getFixtureCandles('SNDK').candles.map((c, idx, arr) =>
+      idx === arr.length - 1 ? { ...c, close: 97.5 } : c
+    )
+  };
+  const sndkTrim = analyzeAsset(sndkCfg, sndkFakeHigh);
+  assert.equal(sndkTrim.buyZoneStatus.trimTriggered, true);
+
+  const mixedAlerts = [...recAlerts, { ...sndkTrim, alertType: 'TRIM' }];
+  const lineIntraday = formatIntradayLineMessages(mixedAlerts, {
     marketLabelTh: 'ระหว่างตลาดหุ้นสหรัฐฯ เปิด',
-    generatedAtThai: '15 ธ.ค. 2569 02:10 น.',
+    generatedAtThai: '18 ธ.ค. 2569 15:00 น.',
     dashboardUrl: 'https://example.github.io/stock-auto-brief/'
   });
   assert.equal(lineIntraday.length, 1);
   assert.equal(lineIntraday[0].type, 'flex');
   assert.ok(lineIntraday[0].altText.length <= 400);
-  assert.equal(lineIntraday[0].contents.type, 'bubble');
   const textNodes = collectLineTextNodes(lineIntraday);
-  assert.ok(textNodes.length > 5);
+  assert.ok(textNodes.some((t) => t.includes('แบ่งขาย')));
   for (const txt of textNodes) {
     assert.equal(typeof txt, 'string');
     assert.ok(txt.trim().length > 0, 'Intraday LINE Flex text node must not be empty');
   }
 
-  const tgIntraday = formatIntradayTelegramMessages(recAlerts, {
+  const tgIntraday = formatIntradayTelegramMessages(mixedAlerts, {
     marketLabelTh: 'ระหว่างตลาดหุ้นสหรัฐฯ เปิด',
-    generatedAtThai: '15 ธ.ค. 2569 02:10 น.',
+    generatedAtThai: '18 ธ.ค. 2569 15:00 น.',
     dashboardUrl: 'https://example.github.io/stock-auto-brief/'
   });
   assert.ok(tgIntraday.length >= 1);
+  assert.ok(tgIntraday.join('\n').includes('แบ่งขาย'));
   for (const chunk of tgIntraday) {
     assert.ok(chunk.length <= 4000);
   }

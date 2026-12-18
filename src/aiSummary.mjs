@@ -34,7 +34,7 @@ export function buildRuleBasedSummary(report) {
     bullets.push('⏳ หุ้นหลักที่ถืออยู่ยังไม่เข้าโซนเติมเพิ่ม รอย่อตามแผน');
   }
 
-  // 2. Recommended & active watchlist buy-zone alerts (excluding holdOff stocks)
+  // 2. Non-AI Recommended & active watchlist buy-zone alerts (excluding holdOff stocks)
   const candidatesInZone = [...(report.recommended || []), ...(report.watchlist || [])].filter(
     (s) => s.ok && !s.holdOff && s.buyZoneStatus?.inZone
   );
@@ -42,12 +42,19 @@ export function buildRuleBasedSummary(report) {
     const names = candidatesInZone
       .map((s) => `${s.display} (${s.buyZoneStatus.activeTranche.label})`)
       .join(', ');
-    bullets.push(`⭐ ตัวแนะนำเข้าโซนซื้อ: ${names}`);
+    bullets.push(`🌿 ตัวแนะนำนอกกลุ่ม AI เข้าโซนซื้อ: ${names}`);
   } else {
-    bullets.push('⭐ ตัวแนะนำเสริมพอร์ตยังไม่เข้าโซนซื้อ รอตามแนวรับ');
+    bullets.push('🌿 ตัวแนะนำนอกกลุ่ม AI ยังไม่เข้าโซนซื้อ รอตามแนวรับ');
   }
 
-  // 3. Hold-off / caution guardrail reminder
+  // 3. Trim-profit / rebalance alerts & Hold-off caution guardrail reminder
+  const trimHits = allStocks.filter((s) => s.buyZoneStatus?.trimTriggered);
+  if (trimHits.length > 0) {
+    bullets.push(
+      `💰 ถึงจุดพิจารณาแบ่งขายลดสัดส่วน: ${trimHits.map((s) => `${s.display} (>${s.buyZoneStatus.trimAbove})`).join(', ')}`
+    );
+  }
+
   const holdOffStocks = allStocks.filter((s) => s.holdOff);
   if (holdOffStocks.length > 0) {
     bullets.push(`⛔ กลุ่มงดถัว/เฝ้าระวัง: ${holdOffStocks.map((s) => s.display).join(', ')}`);
